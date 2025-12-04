@@ -1,6 +1,121 @@
 gradio
+# What it is:
+# Gradio is a Python library for creating web-based user interfaces.
+# It's like a website builder specifically for AI/ML applications.
+
+# Why we need it:
+# - Creates the beautiful web interface you see in your browser
+# - Handles file uploads (resume PDFs)
+# - Creates buttons, text boxes, tabs, and layouts
+# - Manages the connection between frontend (browser) and backend (Python)
+
+# What it replaced:
+# Originally we tried to use Streamlit, but it had installation issues.
+# Gradio is simpler and doesn't require C++ build tools.
+
 google-generativeai
+
+# What it is:
+# Official Google library for accessing Gemini AI models.
+# Gemini is Google's advanced AI (similar to ChatGPT).
+
+# Why we need it:
+# - Connects to Google's AI servers
+# - Sends resume text and job descriptions to Gemini
+# - Receives AI-generated analysis and suggestions
+# - Handles API authentication with your API key
+
+# How it works:
+# genai.configure(api_key="your_key")  
+# model = genai.GenerativeModel("gemini-pro")   Choose AI model
+# response = model.generate_content("Analyze this resume...")   Get AI response
+
+# What it does in our app:
+# - Analyzes resumes vs job descriptions
+# - Revamps resumes with better keywords
+# - Extracts keywords from job postings
+# - Provides improvement suggestions
+
 PyPDF2
+# What it is:
+# A Python library for reading and manipulating PDF files.
+# Pure Python implementation (no external dependencies).
+
+# Why we need it:
+# - Extracts text from uploaded PDF resumes
+# - Works as a fallback if pdfminer fails
+# - Validates that uploaded files are actually PDFs
+# - Can read PDF metadata (number of pages, etc.)
+
+# How it works:
+# reader = PyPDF2.PdfReader(file)  # Open PDF
+# page = reader.pages[0]  # Get first page
+# text = page.extract_text()  # Extract text
+
+# Why we have TWO PDF libraries:
+# Some PDFs are complex (images, fancy formatting) and PyPDF2 struggles.
+# That's why we also use pdfminer.six as our primary method.
+
 pdfminer.six
+# What it is:
+# An advanced PDF text extraction library.
+# "Six" means it supports both Python 2 and 3.
+
+# Why we need it:
+# - Better at extracting text from complex PDFs
+# - Handles scanned documents better
+# - Preserves text layout and formatting
+# - Our PRIMARY method for PDF extraction
+
+# How it works:
+# from pdfminer.high_level import extract_text
+# text = extract_text(pdf_file)  # Simple one-liner
+
+# Why it's better than PyPDF2:
+# - More accurate text extraction
+# - Better handling of fonts and encoding
+# - Preserves spacing and line breaks
+# - Works with more PDF formats
+
 python-dotenv
+# What it is:
+# A library for reading variables from .env files.
+# Keeps sensitive data (like API keys) separate from code.
+
+# Why we need it:
+# - Loads API key from .env file
+# - Keeps secrets out of source code
+# - Makes configuration easy to change
+# - Industry standard for managing credentials
+
+# How it works:
+# from dotenv import load_dotenv
+# load_dotenv()  # Reads .env file
+# api_key = os.getenv('GEMINI_API_KEY')  # Gets the value
+
+# Security benefits:
+# - API keys never appear in code
+# - .env file is excluded from Git (via .gitignore)
+# - Easy to use different keys for different environments
+# - Prevents accidental API key leaks
+
 reportlab
+# What it is:
+# A powerful library for creating PDF documents from scratch.
+# Used by companies worldwide for generating reports, invoices, etc.
+
+# Why we need it:
+# - Creates professional PDF resumes from text
+# - Allows custom styling (fonts, colors, spacing)
+# - Handles page layout and margins
+# - Generates downloadable PDF files
+
+# How it works:
+# from reportlab.platypus import SimpleDocTemplate, Paragraph
+# doc = SimpleDocTemplate("resume.pdf")
+# story = [Paragraph("John Doe", heading_style)]
+# doc.build(story)  # Creates the PDF
+
+# What we use it for:
+# After Gemini revamps a resume, we convert the text to a
+# nicely formatted PDF that users can downloa

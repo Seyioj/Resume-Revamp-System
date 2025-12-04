@@ -1,4 +1,6 @@
 import gradio as gr
+
+# Import Gradio for creating the web interface
 from utils.gemini_client import GeminiClient
 from utils.pdf_handler import PDFHandler
 import os
@@ -15,10 +17,24 @@ except ValueError as e:
 
 
 def analyze_resume_fn(resume_file, job_description):
-    """Analyze resume against job description"""
+    """Analyze resume against job description
+    
+    This function is called when the user clicks "Analyze Resume".
+    It extracts text from the resume, sends it to Gemini AI,
+    and returns formatted results.
+    
+    Args:
+        resume_file: Uploaded file object (PDF or TXT)
+        job_description (str): Text of the job posting
+        
+    Returns:
+        tuple: (score_html, strengths_text, missing_text, recommendations_text)
+               Four strings containing formatted analysis results
+    """
     if not api_initialized:
         return f"❌ Error: {error_message}", None, None, None
     
+     # Check if user uploaded a file
     if resume_file is None:
         return "⚠️ Please upload a resume file.", None, None, None
     
@@ -26,11 +42,14 @@ def analyze_resume_fn(resume_file, job_description):
         return "⚠️ Please provide a detailed job description (at least 50 characters).", None, None, None
     
     try:
-        # Extract text from resume
+        
+        # Check file extension to determine pdf
         if resume_file.name.endswith('.pdf'):
+             # It's a PDF - use PDF extraction
             with open(resume_file.name, 'rb') as f:
                 resume_text = PDFHandler.extract_text_from_pdf(f)
         else:
+             # It's a text file - just read it directly
             with open(resume_file.name, 'r', encoding='utf-8') as f:
                 resume_text = f.read()
         
@@ -42,10 +61,13 @@ def analyze_resume_fn(resume_file, job_description):
         
         # Create score display
         if match_score >= 80:
+         # Excellent match - green
             score_html = f"<h2 style='color: #28a745;'>🎯 Match Score: {match_score}%</h2><p style='color: #28a745;'>Excellent Match!</p>"
         elif match_score >= 60:
+            # Good match - yellow/orange
             score_html = f"<h2 style='color: #ffc107;'>🎯 Match Score: {match_score}%</h2><p style='color: #ffc107;'>Good Match</p>"
         else:
+             # Needs improvement - red
             score_html = f"<h2 style='color: #dc3545;'>🎯 Match Score: {match_score}%</h2><p style='color: #dc3545;'>Needs Improvement</p>"
         
         # Format strengths
@@ -78,7 +100,19 @@ def analyze_resume_fn(resume_file, job_description):
         return f"❌ Error during analysis: {str(e)}", None, None, None
 
 def revamp_resume_fn(resume_file, job_description, focus_areas):
-    """Revamp resume to match job description"""
+    """Revamp resume to match job description
+    
+    Called when user clicks "Revamp My Resume".
+    Sends resume to AI for rewriting to match the job better.
+    
+    Args:
+        resume_file: Uploaded resume file
+        job_description (str): Target job posting
+        focus_areas (list): Selected focus areas (or empty list)
+        
+    Returns:
+        str: Markdown-formatted revamped resume
+        """
     if not api_initialized:
         return f"❌ Error: {error_message}"
     
@@ -97,17 +131,28 @@ def revamp_resume_fn(resume_file, job_description, focus_areas):
             with open(resume_file.name, 'r', encoding='utf-8') as f:
                 resume_text = f.read()
         
-        # Revamp with Gemini
+        # Handle focus areas
+        # If user selected any, pass them; otherwise pass None
         focus_list = focus_areas if focus_areas else None
         revamped = gemini_client.revamp_resume(resume_text, job_description, focus_list)
         
-        return f"✅ **Resume Revamped Successfully!**\n\n{revamped}"
+        return f"✅ Resume Revamped Successfully!\n\n{revamped}"
     
     except Exception as e:
         return f"❌ Error during revamp: {str(e)}"
 
 def get_suggestions_fn(resume_file):
-    """Get general improvement suggestions"""
+    """Get general improvement suggestions
+    
+    Called when user clicks "Get Suggestions".
+    Provides general feedback without comparing to a specific job.
+    
+    Args:
+        resume_file: Uploaded resume file
+        
+    Returns:
+        str: Markdown-formatted suggestions
+    """
     if not api_initialized:
         return f"❌ Error: {error_message}"
     
@@ -126,13 +171,22 @@ def get_suggestions_fn(resume_file):
         # Get suggestions from Gemini
         suggestions = gemini_client.suggest_improvements(resume_text)
         
-        return f"✅ **Suggestions Generated!**\n\n{suggestions}"
+        return f"✅ Suggestions Generated!\n\n{suggestions}"
     
     except Exception as e:
         return f"❌ Error: {str(e)}"
 
 def extract_keywords_fn(job_description):
-    """Extract keywords from job description"""
+    """Extract keywords from job description
+    
+    Called when user clicks "Extract Keywords".
+    Pulls out important terms from a job posting.
+    
+    Args:
+        job_description (str): Text of job posting
+        
+    Returns:
+        str: Markdown-formatted keywords grouped by category"""
     if not api_initialized:
         return f"❌ Error: {error_message}"
     
@@ -146,7 +200,8 @@ def extract_keywords_fn(job_description):
     except Exception as e:
         return f"❌ Error: {str(e)}"
 
-# Create Gradio Interface
+# Create the web interface using Gradio's Blocks API
+# Blocks allows  to create a custom layout with tabs, rows, columns, etc.
 with gr.Blocks() as demo:
     
     # Header
@@ -156,11 +211,11 @@ with gr.Blocks() as demo:
     # Check API initialization
     if not api_initialized:
         gr.Markdown(f"""
-        ## ⚠️ API Configuration Required
+         ⚠️ API Configuration Required
         
         {error_message}
         
-        **Steps to fix:**
+        Steps to fix: bcus we uploaded to git and made public 
         1. Get your API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
         2. Create a `.env` file in your project directory
         3. Add: `GEMINI_API_KEY=your_key_here`
@@ -174,7 +229,7 @@ with gr.Blocks() as demo:
         
         # Tab 1: Analyze Resume
         with gr.Tab("🔍 Analyze Resume"):
-            gr.Markdown("### Compare your resume against a job description")
+            gr.Markdown(" Compare your resume against a job description")
             
             with gr.Row():
                 with gr.Column():
@@ -277,11 +332,11 @@ with gr.Blocks() as demo:
     
     # Footer
     gr.Markdown("""
-    ---
-    ### 🔒 Privacy Note
+    !!!
+    🔒 Privacy Note
     Your data is processed securely through Google's Gemini API. No data is stored permanently.
     
-    ### 📚 Tips for Best Results
+    📚 Tips for Best Results
     - Use complete, detailed job descriptions for accurate analysis
     - Upload clean, well-formatted resumes
     - Be specific about focus areas when revamping

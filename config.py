@@ -1,5 +1,10 @@
 import os
+# Import the 'os' module to interact with the operating system
+# This allows us to read environment variables and file paths
+
 from dotenv import load_dotenv
+# Import load_dotenv to read variables from the .env file
+# This keeps our API keys secure and separate from the code
 
 # Load environment variables from .env file
 load_dotenv()
@@ -21,7 +26,17 @@ class Config:
     
     @classmethod
     def validate(cls):
-        """Validate that required configuration is present"""
+        """Validate that required configuration is present
+        
+        This method checks if the API key exists before the app runs.
+        If the key is missing, it raises an error with helpful instructions.
+        
+        Returns:
+            bool: True if validation passes
+            
+        Raises:
+            ValueError: If API key is not found
+        """
         if not cls.GEMINI_API_KEY:
             raise ValueError(
                 "GEMINI_API_KEY not found. Please set it in your .env file.\n"

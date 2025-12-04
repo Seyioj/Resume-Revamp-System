@@ -1,7 +1,21 @@
 .env
+# What it is:
+# A file containing sensitive configuration like API keys.
 __pycache__/
+# What it is:
+# Python automatically creates this folder to store compiled bytecode.
+# When you run a .py file, Python converts it to .pyc (compiled) files.
 *.pyc
 *.pdf
+# What it is:
+# Any file ending in .pdf
+# This includes uploaded resumes and generated output PDFs
 venv/
+# What it is:
+# The virtual environment folder containing Python packages.
+# Created with: python -m venv venv
 .DS_Store
+# What it is:
+# A hidden file macOS creates in every folder.
+# Stores folder view preferences (icon positions, background, etc.)
 *.log
