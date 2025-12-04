@@ -1,0 +1,6 @@
+gradio
+google-generativeai
+PyPDF2
+pdfminer.six
+python-dotenv
+reportlab
